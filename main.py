@@ -1,3 +1,4 @@
+from agent import ask_sigma
 from fastapi import FastAPI, Request
 from fastapi.middleware.cors import CORSMiddleware
 from pydantic import BaseModel
@@ -13,6 +14,13 @@ app.add_middleware(
     allow_methods=["*"],
     allow_headers=["*"],
 )
+class AskRequest(BaseModel):
+    question: str
+
+
+@app.post("/ask")
+def ask_agent(req: AskRequest):
+    return ask_sigma(req.question)
 
 
 # Request models for clean Swagger UI testing
