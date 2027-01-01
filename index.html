@@ -1,0 +1,671 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>GraphTrack — Project & Dependency Dashboard</title>
+  <style>
+    :root {
+      --bg: #E9E8F8;
+      --surface: #FFFDF9;
+      --ink: #1E2235;
+      --muted: #5C627A;
+      --blue: #8DB9F0;
+      --blue-deep: #3B73C4;
+      --peach: #F5B69E;
+      --sage: #8FB99E;
+      --sage-soft: #E5F2EA;
+      --border: #DCDCEB;
+      --danger-bg: #FDECEB;
+      --danger-text: #B42318;
+      --radius: 12px;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: -apple-system, BlinkMacSystemFont, "Segoe UI", Roboto, sans-serif;
+      background: var(--bg);
+      color: var(--ink);
+      line-height: 1.5;
+      padding: 24px;
+    }
+
+    .container {
+      max-width: 1120px;
+      margin: 0 auto;
+    }
+
+    /* Header */
+    header {
+      display: flex;
+      flex-wrap: wrap;
+      justify-content: space-between;
+      align-items: center;
+      gap: 16px;
+      background: var(--surface);
+      padding: 18px 24px;
+      border-radius: var(--radius);
+      border: 1px solid var(--border);
+      margin-bottom: 20px;
+    }
+
+    .brand h1 {
+      font-size: 1.35rem;
+      font-weight: 700;
+      letter-spacing: -0.02em;
+    }
+
+    .brand p {
+      font-size: 0.85rem;
+      color: var(--muted);
+    }
+
+    .api-bar {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+      flex-wrap: wrap;
+    }
+
+    .api-bar input {
+      width: 220px;
+      padding: 8px 12px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.85rem;
+      color: var(--ink);
+      background: #FAF9FE;
+    }
+
+    .status-pill {
+      display: inline-flex;
+      align-items: center;
+      gap: 6px;
+      font-size: 0.8rem;
+      font-weight: 600;
+      padding: 6px 12px;
+      border-radius: 999px;
+      background: var(--sage-soft);
+      color: #245B3B;
+    }
+
+    .status-pill.offline {
+      background: var(--danger-bg);
+      color: var(--danger-text);
+    }
+
+    .dot {
+      width: 8px;
+      height: 8px;
+      border-radius: 50%;
+      background: currentColor;
+    }
+
+    /* Grid Layout */
+    .grid {
+      display: grid;
+      grid-template-columns: 1.15fr 0.85fr;
+      gap: 20px;
+      align-items: start;
+    }
+
+    @media (max-width: 860px) {
+      .grid { grid-template-columns: 1fr; }
+    }
+
+    .stack {
+      display: flex;
+      flex-direction: column;
+      gap: 20px;
+    }
+
+    .card {
+      background: var(--surface);
+      border: 1px solid var(--border);
+      border-radius: var(--radius);
+      padding: 20px;
+    }
+
+    .card-header {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 14px;
+    }
+
+    .card h2 {
+      font-size: 1.05rem;
+      font-weight: 700;
+    }
+
+    /* Buttons & Forms */
+    button {
+      cursor: pointer;
+      border: none;
+      border-radius: 8px;
+      padding: 9px 14px;
+      font-size: 0.88rem;
+      font-weight: 600;
+      transition: opacity 0.15s ease;
+    }
+
+    button:hover { opacity: 0.9; }
+    button:disabled { opacity: 0.55; cursor: not-allowed; }
+
+    .btn-primary {
+      background: var(--ink);
+      color: #FFFDF9;
+    }
+
+    .btn-soft {
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .btn-accent {
+      background: var(--blue);
+      color: var(--ink);
+    }
+
+    .form-grid {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 10px;
+    }
+
+    .form-grid .full { grid-column: 1 / -1; }
+
+    label {
+      display: block;
+      font-size: 0.78rem;
+      font-weight: 600;
+      color: var(--muted);
+      margin-bottom: 4px;
+    }
+
+    input[type="text"], select {
+      width: 100%;
+      padding: 9px 11px;
+      border: 1px solid var(--border);
+      border-radius: 8px;
+      font-size: 0.88rem;
+      background: #FFFFFF;
+      color: var(--ink);
+    }
+
+    input:focus, select:focus {
+      outline: 2px solid var(--blue);
+      border-color: transparent;
+    }
+
+    /* Task List */
+    .task-list {
+      display: flex;
+      flex-direction: column;
+      gap: 10px;
+    }
+
+    .task-item {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      gap: 12px;
+      padding: 12px 14px;
+      border: 1px solid var(--border);
+      border-radius: 10px;
+      background: #FFFFFF;
+    }
+
+    .task-meta {
+      display: flex;
+      flex-direction: column;
+      gap: 2px;
+    }
+
+    .task-title {
+      font-weight: 600;
+      font-size: 0.94rem;
+    }
+
+    .task-sub {
+      font-size: 0.8rem;
+      color: var(--muted);
+    }
+
+    .badge {
+      font-size: 0.74rem;
+      font-weight: 700;
+      padding: 4px 10px;
+      border-radius: 999px;
+      white-space: nowrap;
+      background: var(--bg);
+      color: var(--ink);
+    }
+
+    .badge.done { background: var(--sage-soft); color: #245B3B; }
+    .badge.in_progress, .badge.in-progress { background: #E3EFFC; color: #1E4E8C; }
+    .badge.blocked { background: #FCE8E1; color: #9A3B1E; }
+
+    /* Feedback banners */
+    .feedback {
+      margin-top: 10px;
+      padding: 10px 12px;
+      border-radius: 8px;
+      font-size: 0.84rem;
+      display: none;
+    }
+
+    .feedback.show { display: block; }
+    .feedback.ok { background: var(--sage-soft); color: #245B3B; }
+    .feedback.err { background: var(--danger-bg); color: var(--danger-text); }
+
+    /* Sigma Agent Chat */
+    .chips {
+      display: flex;
+      flex-wrap: wrap;
+      gap: 6px;
+      margin-bottom: 12px;
+    }
+
+    .chip {
+      font-size: 0.78rem;
+      padding: 5px 10px;
+      border-radius: 999px;
+      background: #F3F2FC;
+      color: var(--ink);
+      border: 1px solid var(--border);
+      font-weight: 500;
+    }
+
+    .chat-box {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      max-height: 430px;
+      overflow-y: auto;
+      padding: 4px 2px;
+      margin-bottom: 12px;
+    }
+
+    .msg {
+      padding: 12px 14px;
+      border-radius: 10px;
+      font-size: 0.9rem;
+    }
+
+    .msg.user {
+      background: var(--ink);
+      color: #FFFDF9;
+      align-self: flex-end;
+      max-width: 88%;
+    }
+
+    .msg.agent {
+      background: #F6F7FC;
+      border: 1px solid var(--border);
+      align-self: stretch;
+    }
+
+    .msg details {
+      margin-top: 8px;
+      font-size: 0.78rem;
+      color: var(--muted);
+    }
+
+    .msg summary {
+      cursor: pointer;
+      font-weight: 600;
+      color: var(--blue-deep);
+    }
+
+    .msg pre {
+      margin-top: 6px;
+      padding: 8px 10px;
+      background: #FFFFFF;
+      border: 1px solid var(--border);
+      border-radius: 6px;
+      overflow-x: auto;
+      font-size: 0.76rem;
+      color: var(--ink);
+    }
+
+    .chat-input-row {
+      display: flex;
+      gap: 8px;
+    }
+
+    .empty {
+      font-size: 0.88rem;
+      color: var(--muted);
+      padding: 10px 0;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <header>
+      <div class="brand">
+        <h1>GraphTrack</h1>
+        <p>FalkorDB Knowledge Graph &amp; Sigma AI Agent Dashboard</p>
+      </div>
+      <div class="api-bar">
+        <input id="apiBase" type="text" value="http://127.0.0.1:8000" aria-label="Backend API URL" />
+        <button class="btn-soft" onclick="checkHealthAndLoad()">Connect</button>
+        <span id="statusPill" class="status-pill offline">
+          <span class="dot"></span>
+          <span id="statusText">Checking...</span>
+        </span>
+      </div>
+    </header>
+
+    <main class="grid">
+      <!-- Left Column: Tasks & Actions -->
+      <div class="stack">
+        <section class="card">
+          <div class="card-header">
+            <h2>Tasks in Knowledge Graph</h2>
+            <button class="btn-soft" onclick="loadTasks()">Refresh</button>
+          </div>
+          <div id="taskList" class="task-list">
+            <p class="empty">Loading tasks from FalkorDB...</p>
+          </div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Create Task</h2>
+          </div>
+          <form id="taskForm" class="form-grid" onsubmit="createTask(event)">
+            <div>
+              <label for="taskId">Task ID</label>
+              <input id="taskId" type="text" placeholder="e.g. T4" required />
+            </div>
+            <div>
+              <label for="taskStatus">Status</label>
+              <select id="taskStatus">
+                <option value="TODO">TODO</option>
+                <option value="IN_PROGRESS">IN_PROGRESS</option>
+                <option value="DONE">DONE</option>
+                <option value="BLOCKED">BLOCKED</option>
+              </select>
+            </div>
+            <div class="full">
+              <label for="taskTitle">Title</label>
+              <input id="taskTitle" type="text" placeholder="e.g. Build Frontend Dashboard" required />
+            </div>
+            <div class="full">
+              <label for="taskAssignee">Assignee (Optional)</label>
+              <input id="taskAssignee" type="text" placeholder="e.g. Srushti" />
+            </div>
+            <div class="full">
+              <button type="submit" class="btn-primary">Add Task</button>
+            </div>
+          </form>
+          <div id="taskFeedback" class="feedback"></div>
+        </section>
+
+        <section class="card">
+          <div class="card-header">
+            <h2>Add Dependency (Cycle-Protected)</h2>
+          </div>
+          <form id="depForm" class="form-grid" onsubmit="createDependency(event)">
+            <div>
+              <label for="fromTask">Task ID (Blocked Task)</label>
+              <input id="fromTask" type="text" placeholder="e.g. T3" required />
+            </div>
+            <div>
+              <label for="toTask">Depends On (Blocker ID)</label>
+              <input id="toTask" type="text" placeholder="e.g. T2" required />
+            </div>
+            <div class="full">
+              <button type="submit" class="btn-accent">Link Dependency</button>
+            </div>
+          </form>
+          <div id="depFeedback" class="feedback"></div>
+        </section>
+      </div>
+
+      <!-- Right Column: Sigma AI Agent -->
+      <section class="card">
+        <div class="card-header">
+          <h2>Sigma AI Agent</h2>
+          <span class="badge">Text-to-Cypher</span>
+        </div>
+
+        <div class="chips">
+          <button class="chip" type="button" onclick="quickAsk('What task is blocking T2?')">What task is blocking T2?</button>
+          <button class="chip" type="button" onclick="quickAsk('Who authored the latest commits?')">Who authored the latest commits?</button>
+          <button class="chip" type="button" onclick="quickAsk('List all tasks and their statuses')">List all tasks</button>
+        </div>
+
+        <div id="chatBox" class="chat-box">
+          <div class="msg agent">
+            Ask anything about your tasks, blockers, commits, or team activity in plain English.
+          </div>
+        </div>
+
+        <form class="chat-input-row" onsubmit="askAgent(event)">
+          <input id="questionInput" type="text" placeholder="Ask Sigma Agent..." required />
+          <button id="askBtn" type="submit" class="btn-primary">Ask</button>
+        </form>
+      </section>
+    </main>
+  </div>
+
+  <script>
+    const getBase = () => document.getElementById("apiBase").value.trim().replace(/\/+$/, "");
+
+    function showFeedback(elId, message, isOk) {
+      const el = document.getElementById(elId);
+      el.textContent = message;
+      el.className = `feedback show ${isOk ? "ok" : "err"}`;
+    }
+
+    async function checkHealthAndLoad() {
+      const pill = document.getElementById("statusPill");
+      const text = document.getElementById("statusText");
+      try {
+        const res = await fetch(`${getBase()}/`);
+        if (!res.ok) throw new Error(`HTTP ${res.status}`);
+        pill.classList.remove("offline");
+        text.textContent = "Backend Online";
+        await loadTasks();
+      } catch (err) {
+        pill.classList.add("offline");
+        text.textContent = "Offline";
+        document.getElementById("taskList").innerHTML =
+          `<p class="empty">Could not reach ${getBase()}. Make sure uvicorn is running.</p>`;
+      }
+    }
+
+    function normalizeTask(item) {
+      if (Array.isArray(item)) {
+        return { id: item[0] ?? "", title: item[1] ?? "Untitled", status: item[2] ?? "TODO", assignee: item[3] ?? "" };
+      }
+      return {
+        id: item.id ?? item.task_id ?? "",
+        title: item.title ?? item.name ?? JSON.stringify(item),
+        status: item.status ?? "TODO",
+        assignee: item.assignee ?? item.assigned_to ?? item.person ?? ""
+      };
+    }
+
+    async function loadTasks() {
+      const list = document.getElementById("taskList");
+      list.innerHTML = `<p class="empty">Loading...</p>`;
+      try {
+        const res = await fetch(`${getBase()}/tasks`);
+        const data = await res.json();
+        const items = Array.isArray(data) ? data : (data.tasks || data.data || []);
+
+        if (!items.length) {
+          list.innerHTML = `<p class="empty">No tasks found in FalkorDB yet. Create one below!</p>`;
+          return;
+        }
+
+        list.innerHTML = "";
+        items.map(normalizeTask).forEach(t => {
+          const row = document.createElement("div");
+          row.className = "task-item";
+
+          const meta = document.createElement("div");
+          meta.className = "task-meta";
+
+          const title = document.createElement("div");
+          title.className = "task-title";
+          title.textContent = t.id ? `${t.id}: ${t.title}` : t.title;
+
+          const sub = document.createElement("div");
+          sub.className = "task-sub";
+          sub.textContent = t.assignee ? `Assigned to ${t.assignee}` : "Graph node: Task";
+
+          meta.appendChild(title);
+          meta.appendChild(sub);
+
+          const badge = document.createElement("span");
+          const statusNorm = String(t.status).toLowerCase().replace(/\s+/g, "_");
+          badge.className = `badge ${statusNorm}`;
+          badge.textContent = t.status;
+
+          row.appendChild(meta);
+          row.appendChild(badge);
+          list.appendChild(row);
+        });
+      } catch (err) {
+        list.innerHTML = `<p class="empty">Failed to load tasks: ${err.message}</p>`;
+      }
+    }
+
+    async function createTask(e) {
+      e.preventDefault();
+      const payload = {
+        task_id: document.getElementById("taskId").value.trim(),
+        title: document.getElementById("taskTitle").value.trim(),
+        status: document.getElementById("taskStatus").value
+      };
+      const assignee = document.getElementById("taskAssignee").value.trim();
+      if (assignee) payload.assignee = assignee;
+
+      try {
+        const res = await fetch(`${getBase()}/tasks`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showFeedback("taskFeedback", `Error (${res.status}): ${JSON.stringify(data.detail || data)}`, false);
+          return;
+        }
+        showFeedback("taskFeedback", `Task ${payload.task_id} created!`, true);
+        e.target.reset();
+        await loadTasks();
+      } catch (err) {
+        showFeedback("taskFeedback", `Request failed: ${err.message}`, false);
+      }
+    }
+
+        async function createDependency(e) {
+      e.preventDefault();
+      const payload = {
+        task_id: document.getElementById("fromTask").value.trim(),
+        blocker_id: document.getElementById("toTask").value.trim()
+      };
+
+      try {
+        const res = await fetch(`${getBase()}/dependencies`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify(payload)
+        });
+        const data = await res.json();
+        if (!res.ok) {
+          showFeedback("depFeedback", `Blocked (${res.status}): ${JSON.stringify(data.detail || data)}`, false);
+          return;
+        }
+        showFeedback("depFeedback", `Linked ${payload.task_id} -> DEPENDS_ON -> ${payload.blocker_id}`, true);
+        e.target.reset();
+      } catch (err) {
+        showFeedback("depFeedback", `Request failed: ${err.message}`, false);
+      }
+    }
+
+
+    function quickAsk(text) {
+      document.getElementById("questionInput").value = text;
+      document.getElementById("askBtn").click();
+    }
+
+    function appendMessage(role, text, meta) {
+      const chat = document.getElementById("chatBox");
+      const box = document.createElement("div");
+      box.className = `msg ${role}`;
+
+      const p = document.createElement("div");
+      p.textContent = text;
+      box.appendChild(p);
+
+      if (meta && (meta.cypher || meta.raw_data)) {
+        const details = document.createElement("details");
+        const summary = document.createElement("summary");
+        summary.textContent = "Inspect generated Cypher & graph data";
+        details.appendChild(summary);
+
+        if (meta.cypher) {
+          const preCypher = document.createElement("pre");
+          preCypher.textContent = meta.cypher;
+          details.appendChild(preCypher);
+        }
+        if (meta.raw_data) {
+          const preData = document.createElement("pre");
+          preData.textContent = JSON.stringify(meta.raw_data, null, 2);
+          details.appendChild(preData);
+        }
+        box.appendChild(details);
+      }
+
+      chat.appendChild(box);
+      chat.scrollTop = chat.scrollHeight;
+      return box;
+    }
+
+    async function askAgent(e) {
+      e.preventDefault();
+      const input = document.getElementById("questionInput");
+      const btn = document.getElementById("askBtn");
+      const question = input.value.trim();
+      if (!question) return;
+
+      appendMessage("user", question);
+      input.value = "";
+      btn.disabled = true;
+
+      const loadingEl = appendMessage("agent", "Querying FalkorDB via Sigma Agent...");
+
+      try {
+        const res = await fetch(`${getBase()}/ask`, {
+          method: "POST",
+          headers: { "Content-Type": "application/json" },
+          body: JSON.stringify({ question })
+        });
+        const data = await res.json();
+        loadingEl.remove();
+
+        if (!res.ok || data.error) {
+          appendMessage("agent", `Error: ${data.error || JSON.stringify(data.detail || data)}`, data);
+        } else {
+          appendMessage("agent", data.answer || "No answer returned.", data);
+        }
+      } catch (err) {
+        loadingEl.remove();
+        appendMessage("agent", `Could not reach /ask: ${err.message}`);
+      } finally {
+        btn.disabled = false;
+      }
+    }
+
+    checkHealthAndLoad();
+  </script>
+</body>
+</html>
